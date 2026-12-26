@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday Surprise 💕</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Dancing Script, Playfair Display & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        script: ['"Dancing Script"', 'cursive'],
+                    },
+                    colors: {
+                        blush: '#fff0f5',
+                        rosePink: '#f472b6',
+                        berry: '#b8326a',
+                        deepRose: '#9d2255',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(180deg, #ffe9f2 0%, #fff4f8 48%, #fdebf3 100%);
+            color: #5c2a42;
+        }
+
+        /* Soft blush-pink cloud layers */
+        .cloud-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 65% 40% at 15% 92%, rgba(255, 255, 255, 0.92) 0%, transparent 70%),
+                radial-gradient(ellipse 55% 36% at 50% 98%, rgba(255, 255, 255, 0.95) 0%, transparent 72%),
+                radial-gradient(ellipse 60% 38% at 88% 90%, rgba(255, 255, 255, 0.9) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 25% at 10% 15%, rgba(255, 214, 232, 0.55) 0%, transparent 70%),
+                radial-gradient(ellipse 42% 28% at 88% 18%, rgba(255, 206, 226, 0.5) 0%, transparent 70%);
+        }
+
+        /* Floating subtle pastel hearts */
+        @keyframes floatHeart {
+            0% { transform: translateY(105vh) scale(0.75) rotate(-8deg); opacity: 0; }
+            15% { opacity: 0.6; }
+            85% { opacity: 0.5; }
+            100% { transform: translateY(-12vh) scale(1.08) rotate(12deg); opacity: 0; }
+        }
+        .floating-heart {
+            position: fixed;
+            bottom: -40px;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatHeart linear infinite;
+        }
+
+        /* Stage Transitions */
+        .stage {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem 1.25rem;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: scale(0.96) translateY(12px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+            z-index: 10;
+            overflow-y: auto;
+        }
+        .stage.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: scale(1) translateY(0);
+        }
+
+        /* Wrong PIN Shake Animation */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            18% { transform: translateX(-10px); }
+            36% { transform: translateX(10px); }
+            54% { transform: translateX(-7px); }
+            72% { transform: translateX(7px); }
+            88% { transform: translateX(-3px); }
+        }
+        .shake { animation: shake 0.48s ease; }
+
+        /* Keypad circular buttons */
+        .pin-key {
+            width: 58px;
+            height: 58px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(244, 114, 182, 0.28);
+            box-shadow: 0 6px 18px rgba(219, 112, 147, 0.14), inset 0 1px 0 #fff;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #9d2255;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .pin-key:hover { background: #ffffff; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(236, 72, 153, 0.22); }
+        .pin-key:active { transform: scale(0.92); background: #ffe0ee; }
+
+        /* Balloon gentle floating */
+        @keyframes balloonBob {
+            0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+            50% { transform: translateY(-10px) rotate(1.5deg); }
+        }
+        .balloon-bob { animation: balloonBob 3.2s ease-in-out infinite; }
+
+        @keyframes popBurst {
+            0% { transform: scale(1); opacity: 1; }
+            45% { transform: scale(1.28); opacity: 0.7; }
+            100% { transform: scale(0.2); opacity: 0; }
+        }
+        .balloon-pop { animation: popBurst 0.34s ease-out forwards; pointer-events: none; }
+
+        /* Word reveal fade */
+        @keyframes wordReveal {
+            0% { opacity: 0; transform: scale(0.6) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .word-reveal { animation: wordReveal 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+        /* Candle flame flicker */
+        @keyframes flameFlicker {
+            0%, 100% { transform: scale(1, 1) rotate(-2deg); }
+            35% { transform: scale(1.06, 0.94) rotate(2deg); }
+            70% { transform: scale(0.95, 1.07) rotate(-1deg); }
+        }
+        .candle-flame {
+            transform-origin: center bottom;
+            animation: flameFlicker 0.85s ease-in-out infinite;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .candle-flame.out { opacity: 0; transform: scale(0); animation: none; }
+
+        @keyframes smokeRise {
+            0% { opacity: 0.75; transform: translate(-50%, 0) scale(0.6); }
+            100% { opacity: 0; transform: translate(-50%, -44px) scale(2); }
+        }
+        .smoke-puff {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            background: rgba(235, 225, 240, 0.85);
+            filter: blur(4px);
+            animation: smokeRise 1.3s ease-out forwards;
+            pointer-events: none;
+        }
+
+        /* Dusky mauve dim overlay for Stage 4 wish */
+        #wishDimOverlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(110, 68, 118, 0.72) 0%, rgba(74, 42, 82, 0.84) 100%);
+            backdrop-filter: blur(3px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+            z-index: 25;
+        }
+        #wishDimOverlay.active { opacity: 1; pointer-events: auto; }
+
+        /* Gift wiggle */
+        @keyframes giftWiggle {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-6deg) scale(1.04); }
+            40% { transform: rotate(6deg) scale(1.06); }
+            60% { transform: rotate(-4deg) scale(1.04); }
+            80% { transform: rotate(4deg) scale(1.02); }
+        }
+        .gift-wiggle:hover { animation: giftWiggle 0.9s ease infinite; }
+
+        /* Envelope hover float */
+        .envelope-card {
+            transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+        }
+        .envelope-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 22px 44px rgba(184, 50, 106, 0.18);
+        }
+
+        /* Soft pink scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: rgba(244, 114, 182, 0.35); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- Background Clouds & Floating Hearts -->
+    <div class="cloud-layer"></div>
+    <div id="heartsContainer" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+    <!-- Fullscreen Confetti Canvas (for Stage 7 & Celebrations) -->
+    <canvas id="confettiCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
+
+    <!-- Dusky Mauve Dim Overlay (Stage 4 Wish) -->
+    <div id="wishDimOverlay" onclick="skipWishWait()" class="flex flex-col items-center justify-center text-center px-6 cursor-pointer">
+        <p class="font-script text-4xl sm:text-6xl text-white drop-shadow-[0_0_24px_rgba(255,214,234,0.85)] leading-snug">
+            Close your eyes<br>&amp; make a wish ✨
+        </p>
+        <p class="mt-4 text-xs tracking-[0.22em] uppercase text-pink-100/75">Tap anywhere to continue</p>
+    </div>
+
+    <!-- Unobtrusive Top-Right Customize Button -->
+    <button onclick="openCustomizeModal()" title="Customize Name, Passcode & Message"
+        class="fixed top-4 right-4 z-50 bg-white/80 hover:bg-white backdrop-blur-md border border-pink-200/80 shadow-sm px-3.5 py-2 rounded-full text-xs font-medium text-berry flex items-center gap-1.5 transition active:scale-95">
+        <span>✏️</span>
+        <span class="hidden sm:inline">Customize</span>
+    </button>
+
+    <!-- =================================================================
+         STAGE 1: ENTER PASSCODE
+    ================================================================== -->
+    <section id="stage1" class="stage active text-center">
+        <div class="max-w-xs w-full flex flex-col items-center space-y-5">
+            <!-- Cute Pink Padlock + Golden Key + Floating Confetti Sprinkles -->
+            <div class="relative w-40 h-28 flex items-center justify-center">
+                <svg viewBox="0 0 180 120" class="w-full h-full overflow-visible">
+                    <!-- Confetti sprinkles -->
+                    <circle cx="28" cy="24" r="3" fill="#f472b6" opacity="0.8"/>
+                    <circle cx="152" cy="28" r="3.2" fill="#fbbf24" opacity="0.85"/>
+                    <circle cx="164" cy="64" r="2.5" fill="#a78bfa" opacity="0.8"/>
+                    <circle cx="18" cy="68" r="2.5" fill="#fb7185" opacity="0.75"/>
+                    <rect x="44" y="10" width="7" height="3.5" rx="1.5" fill="#60a5fa" transform="rotate(-25 44 10)"/>
+                    <rect x="130" y="12" width="7" height="3.5" rx="1.5" fill="#f472b6" transform="rotate(30 130 12)"/>
+                    <path d="M22 46 Q28 40 34 46" stroke="#fbbf24" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <path d="M144 48 Q150 42 156 48" stroke="#f472b6" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+                    <!-- Padlock Shackle -->
+                    <path d="M68 54 V38 C68 21 102 21 102 38 V54" fill="none" stroke="#f3a4c3" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M68 54 V38 C68 21 102 21 102 38 V54" fill="none" stroke="#fce7f3" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+
+                    <!-- Padlock Body -->
+                    <rect x="52" y="50" width="66" height="54" rx="14" fill="url(#lockGrad)" stroke="#e6679d" stroke-width="2"/>
+                    <defs>
+                        <linearGradient id="lockGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#ffa8cf"/>
+                            <stop offset="100%" stop-color="#f05a9a"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Soft highlight -->
+                    <ellipse cx="68" cy="64" rx="8" ry="4" fill="#ffffff" opacity="0.4" transform="rotate(-20 68 64)"/>
+                    <!-- Keyhole -->
+                    <circle cx="85" cy="72" r="6" fill="#9d2255"/>
+                    <path d="M82 74 L88 74 L89.5 87 L80.5 87 Z" fill="#9d2255"/>
+
+                    <!-- Golden Key angled beside padlock -->
+                    <g transform="translate(100, 48) rotate(-28)">
+                        <circle cx="34" cy="18" r="10" fill="none" stroke="#fbbf24" stroke-width="4.5"/>
+                        <circle cx="34" cy="18" r="10" fill="none" stroke="#fef08a" stroke-width="1.5" opacity="0.8"/>
+                        <rect x="2" y="15.5" width="23" height="5" rx="2" fill="#f59e0b"/>
+                        <rect x="6" y="20" width="4" height="6" rx="1" fill="#f59e0b"/>
+                        <rect x="13" y="20" width="4" height="5" rx="1" fill="#f59e0b"/>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="space-y-2">
+                <h1 class="text-xs tracking-[0.28em] uppercase font-semibold text-deepRose">
+                    Enter Passcode
+                </h1>
+                <!-- 4 PIN Boxes -->
+                <div id="pinDisplay" class="flex items-center justify-center gap-2.5 pt-1">
+                    <div class="pin-box w-11 h-11 rounded-xl bg-rose-400/25 border-2 border-pink-300/80 flex items-center justify-center text-lg font-serif font-bold text-deepRose transition-all shadow-inner"></div>
+                    <div class="pin-box w-11 h-11 rounded-xl bg-rose-400/25 border-2 border-pink-300/80 flex items-center justify-center text-lg font-serif font-bold text-deepRose transition-all shadow-inner"></div>
+                    <div class="pin-box w-11 h-11 rounded-xl bg-rose-400/25 border-2 border-pink-300/80 flex items-center justify-center text-lg font-serif font-bold text-deepRose transition-all shadow-inner"></div>
+                    <div class="pin-box w-11 h-11 rounded-xl bg-rose-400/25 border-2 border-pink-300/80 flex items-center justify-center text-lg font-serif font-bold text-deepRose transition-all shadow-inner"></div>
+                </div>
+                <p id="pinSubtitle" class="text-xs text-berry/75 pt-1">
+                    Something special is waiting for you
+                </p>
+            </div>
+
+            <!-- Circular Numeric Keypad -->
+            <div class="grid grid-cols-3 gap-3.5 pt-1">
+                <button onclick="pressKey('1')" class="pin-key">1</button>
+                <button onclick="pressKey('2')" class="pin-key">2</button>
+                <button onclick="pressKey('3')" class="pin-key">3</button>
+                <button onclick="pressKey('4')" class="pin-key">4</button>
+                <button onclick="pressKey('5')" class="pin-key">5</button>
+                <button onclick="pressKey('6')" class="pin-key">6</button>
+                <button onclick="pressKey('7')" class="pin-key">7</button>
+                <button onclick="pressKey('8')" class="pin-key">8</button>
+                <button onclick="pressKey('9')" class="pin-key">9</button>
+                <div class="w-[58px] h-[58px]"></div>
+                <button onclick="pressKey('0')" class="pin-key">0</button>
+                <button onclick="backspaceKey()" aria-label="Delete" class="pin-key text-base">✕</button>
+            </div>
+
+            <!-- Subtle Passcode Hint -->
+            <p class="text-[11px] text-berry/50 pt-1">
+                Hint: <span id="pinHintText" class="font-medium tracking-widest">0208</span>
+            </p>
+        </div>
+    </section>
+
+    <!-- =================================================================
+         STAGE 2: BIRTHDAY GREETING (BEAR & PANDA + DODGING "NO")
+    ================================================================== -->
+    <section id="stage2" class="stage text-center">
+        <div class="max-w-md w-full flex flex-col items-center space-y-5">
+            <h2 class="font-serif italic text-3xl sm:text-5xl font-semibold text-deepRose leading-tight drop-shadow-sm">
+                Happy Birthday,<br>
+                <span class="recipientName text-rose-500">Bilqees</span>
+            </h2>
+
+            <!-- Pastel Bunting + Cute Bear & Panda Holding Cake SVG -->
+            <div class="w-64 sm:w-72 mx-auto">
+                <svg viewBox="0 0 300 205" class="w-full h-auto drop-shadow-sm">
+                    <!-- Bunting Banner -->
+                    <path d="M20 26 Q150 62 280 26" fill="none" stroke="#c87b9e" stroke-width="2"/>
+                    <polygon points="35,31 58,36 46,56" fill="#fbcfe8"/>
+                    <polygon points="72,39 95,43 83,63" fill="#fde68a"/>
+                    <polygon points="109,45 132,47 120,67" fill="#bae6fd"/>
+                    <polygon points="146,47 169,46 157,66" fill="#f9a8d4"/>
+                    <polygon points="183,44 206,40 194,61" fill="#bbf7d0"/>
+                    <polygon points="220,37 243,32 232,53" fill="#ddd6fe"/>
+                    <polygon points="254,30 272,26 265,45" fill="#fecdd3"/>
+
+                    <!-- Left Cute Brown Bear -->
+                    <g transform="translate(56, 78)">
+                        <!-- Party Hat -->
+                        <polygon points="24,18 40,-10 56,18" fill="#f9a8d4" stroke="#9d2255" stroke-width="1.5"/>
+                        <circle cx="40" cy="-12" r="4" fill="#fbbf24"/>
+                        <!-- Ears -->
+                        <circle cx="16" cy="24" r="11" fill="#d6a584" stroke="#6d4332" stroke-width="2.5"/>
+                        <circle cx="64" cy="24" r="11" fill="#d6a584" stroke="#6d4332" stroke-width="2.5"/>
+                        <!-- Body -->
+                        <ellipse cx="40" cy="86" rx="30" ry="26" fill="#e5b899" stroke="#6d4332" stroke-width="2.5"/>
+                        <!-- Head -->
+                        <ellipse cx="40" cy="48" rx="32" ry="27" fill="#e5b899" stroke="#6d4332" stroke-width="2.5"/>
+                        <!-- Blush cheeks -->
+                        <ellipse cx="22" cy="54" rx="5.5" ry="3.5" fill="#fda4af" opacity="0.7"/>
+                        <ellipse cx="58" cy="54" rx="5.5" ry="3.5" fill="#fda4af" opacity="0.7"/>
+                        <!-- Eyes & Smile -->
+                        <circle cx="29" cy="47" r="2.8" fill="#4a2b20"/>
+                        <circle cx="51" cy="47" r="2.8" fill="#4a2b20"/>
+                        <ellipse cx="40" cy="54" rx="3.2" ry="2.2" fill="#4a2b20"/>
+                        <path d="M35 58 Q40 62 45 58" fill="none" stroke="#4a2b20" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Arms holding cake -->
+                        <ellipse cx="64" cy="78" rx="10" ry="7" fill="#e5b899" stroke="#6d4332" stroke-width="2.5" transform="rotate(-15 64 78)"/>
+                    </g>
+
+                    <!-- Right Cute White Panda -->
+                    <g transform="translate(166, 78)">
+                        <!-- Party Hat -->
+                        <polygon points="24,18 40,-10 56,18" fill="#bae6fd" stroke="#3b6e8c" stroke-width="1.5"/>
+                        <circle cx="40" cy="-12" r="4" fill="#f472b6"/>
+                        <!-- Ears -->
+                        <circle cx="16" cy="24" r="11" fill="#4a3f4a" stroke="#3a2f3a" stroke-width="2.5"/>
+                        <circle cx="64" cy="24" r="11" fill="#4a3f4a" stroke="#3a2f3a" stroke-width="2.5"/>
+                        <!-- Body -->
+                        <ellipse cx="40" cy="86" rx="30" ry="26" fill="#ffffff" stroke="#3a2f3a" stroke-width="2.5"/>
+                        <!-- Head -->
+                        <ellipse cx="40" cy="48" rx="32" ry="27" fill="#ffffff" stroke="#3a2f3a" stroke-width="2.5"/>
+                        <!-- Blush cheeks -->
+                        <ellipse cx="22" cy="54" rx="5.5" ry="3.5" fill="#fda4af" opacity="0.75"/>
+                        <ellipse cx="58" cy="54" rx="5.5" ry="3.5" fill="#fda4af" opacity="0.75"/>
+                        <!-- Eyes & Smile -->
+                        <circle cx="29" cy="47" r="2.8" fill="#2d242d"/>
+                        <circle cx="51" cy="47" r="2.8" fill="#2d242d"/>
+                        <ellipse cx="40" cy="54" rx="3.2" ry="2.2" fill="#2d242d"/>
+                        <path d="M35 58 Q40 62 45 58" fill="none" stroke="#2d242d" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Arms holding cake -->
+                        <ellipse cx="16" cy="78" rx="10" ry="7" fill="#ffffff" stroke="#3a2f3a" stroke-width="2.5" transform="rotate(15 16 78)"/>
+                    </g>
+
+                    <!-- Birthday Cake between them -->
+                    <g transform="translate(115, 130)">
+                        <!-- Plate -->
+                        <ellipse cx="35" cy="54" rx="38" ry="7" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+                        <!-- Cake Body -->
+                        <rect x="7" y="24" width="56" height="28" rx="8" fill="#fff1f5" stroke="#9d2255" stroke-width="2"/>
+                        <!-- Pink Icing Drip -->
+                        <path d="M7 30 Q14 38 21 30 Q28 39 35 30 Q42 38 49 30 Q56 39 63 30 V24 Q63 18 55 18 H15 Q7 18 7 24 Z" fill="#f9a8d4" stroke="#9d2255" stroke-width="1.5"/>
+                        <text x="35" y="46" text-anchor="middle" font-size="9" font-weight="600" fill="#9d2255" font-family="Poppins">HAPPY</text>
+                        <!-- Lit Candle -->
+                        <rect x="32" y="4" width="6" height="16" rx="2" fill="#fde047" stroke="#b45309" stroke-width="1"/>
+                        <path d="M35 -8 Q40 0 35 4 Q30 0 35 -8 Z" fill="#fb923c"/>
+                    </g>
+                </svg>
+            </div>
+
+            <p class="text-sm sm:text-base text-berry/90 font-medium">
+                Are you excited for what's next?
+            </p>
+
+            <!-- Yes & Playfully Dodging No Buttons -->
+            <div class="relative flex items-center justify-center gap-4 pt-1 min-h-[54px] w-full">
+                <button onclick="goToStage(3)" class="px-9 py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-semibold text-sm shadow-lg shadow-pink-300/60 hover:scale-105 active:scale-95 transition z-10">
+                    Yes
+                </button>
+                <button id="noBtn" onmouseenter="dodgeNoButton()" onclick="dodgeNoButton()" ontouchstart="dodgeNoButton()"
+                    class="px-9 py-2.5 rounded-full bg-white/90 text-berry/70 border border-pink-200 font-medium text-sm shadow-sm transition-all duration-200 z-10">
+                    No
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =================================================================
+         STAGE 3: POP ALL 4 BALLOONS
+    ================================================================== -->
+    <section id="stage3" class="stage text-center">
+        <div class="max-w-md w-full flex flex-col items-center space-y-6">
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-deepRose">
+                Pop all 4 balloons
+            </h2>
+
+            <!-- 2x2 Balloon Grid -->
+            <div class="grid grid-cols-2 gap-x-10 gap-y-6 sm:gap-x-14 sm:gap-y-8 pt-2">
+                <!-- Balloon 1: Blue -> "You" -->
+                <div class="relative w-28 h-36 flex items-center justify-center">
+                    <span id="word0" class="font-script text-4xl text-deepRose opacity-0">You</span>
+                    <button id="balloon0" onclick="popBalloon(0)" class="balloon-bob absolute inset-0 flex items-center justify-center cursor-pointer focus:outline-none" style="animation-delay: 0s;">
+                        <svg viewBox="0 0 100 135" class="w-24 h-32 drop-shadow-md">
+                            <defs><radialGradient id="bBlue" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="65%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#38bdf8"/></radialGradient></defs>
+                            <path d="M50 96 C50 112 42 120 48 132" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+                            <polygon points="45,94 55,94 50,87" fill="#38bdf8"/>
+                            <ellipse cx="50" cy="48" rx="34" ry="42" fill="url(#bBlue)"/>
+                            <ellipse cx="38" cy="30" rx="7" ry="12" fill="#fff" opacity="0.55" transform="rotate(-20 38 30)"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Balloon 2: Lilac -> "are" -->
+                <div class="relative w-28 h-36 flex items-center justify-center">
+                    <span id="word1" class="font-script text-4xl text-deepRose opacity-0">are</span>
+                    <button id="balloon1" onclick="popBalloon(1)" class="balloon-bob absolute inset-0 flex items-center justify-center cursor-pointer focus:outline-none" style="animation-delay: 0.4s;">
+                        <svg viewBox="0 0 100 135" class="w-24 h-32 drop-shadow-md">
+                            <defs><radialGradient id="bLilac" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#f3e8ff"/><stop offset="65%" stop-color="#d8b4fe"/><stop offset="100%" stop-color="#a855f7"/></radialGradient></defs>
+                            <path d="M50 96 C50 112 58 120 52 132" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+                            <polygon points="45,94 55,94 50,87" fill="#c084fc"/>
+                            <ellipse cx="50" cy="48" rx="34" ry="42" fill="url(#bLilac)"/>
+                            <ellipse cx="38" cy="30" rx="7" ry="12" fill="#fff" opacity="0.55" transform="rotate(-20 38 30)"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Balloon 3: Mint -> "so" -->
+                <div class="relative w-28 h-36 flex items-center justify-center">
+                    <span id="word2" class="font-script text-4xl text-deepRose opacity-0">so</span>
+                    <button id="balloon2" onclick="popBalloon(2)" class="balloon-bob absolute inset-0 flex items-center justify-center cursor-pointer focus:outline-none" style="animation-delay: 0.8s;">
+                        <svg viewBox="0 0 100 135" class="w-24 h-32 drop-shadow-md">
+                            <defs><radialGradient id="bMint" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#dcfce7"/><stop offset="65%" stop-color="#86efac"/><stop offset="100%" stop-color="#2dd4bf"/></radialGradient></defs>
+                            <path d="M50 96 C50 112 42 120 48 132" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+                            <polygon points="45,94 55,94 50,87" fill="#2dd4bf"/>
+                            <ellipse cx="50" cy="48" rx="34" ry="42" fill="url(#bMint)"/>
+                            <ellipse cx="38" cy="30" rx="7" ry="12" fill="#fff" opacity="0.55" transform="rotate(-20 38 30)"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Balloon 4: Lavender-Pink -> "special" -->
+                <div class="relative w-28 h-36 flex items-center justify-center">
+                    <span id="word3" class="font-script text-4xl text-deepRose opacity-0">special</span>
+                    <button id="balloon3" onclick="popBalloon(3)" class="balloon-bob absolute inset-0 flex items-center justify-center cursor-pointer focus:outline-none" style="animation-delay: 1.2s;">
+                        <svg viewBox="0 0 100 135" class="w-24 h-32 drop-shadow-md">
+                            <defs><radialGradient id="bLav" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#fce7f3"/><stop offset="65%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#f472b6"/></radialGradient></defs>
+                            <path d="M50 96 C50 112 58 120 52 132" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+                            <polygon points="45,94 55,94 50,87" fill="#c084fc"/>
+                            <ellipse cx="50" cy="48" rx="34" ry="42" fill="url(#bLav)"/>
+                            <ellipse cx="38" cy="30" rx="7" ry="12" fill="#fff" opacity="0.55" transform="rotate(-20 38 30)"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =================================================================
+         STAGE 4: BLOW THE CANDLE
+    ================================================================== -->
+    <section id="stage4" class="stage text-center">
+        <div class="max-w-md w-full flex flex-col items-center space-y-6">
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-deepRose">
+                Blow the candle, <span class="recipientName">Bilqees</span>
+            </h2>
+
+            <!-- Minimalist Cute White Cake + Single Lit Candle SVG -->
+            <button onclick="blowOutCandle()" class="relative w-64 h-56 flex items-center justify-center cursor-pointer focus:outline-none group" title="Click or blow into mic">
+                <div id="smokeOrigin" class="relative w-full h-full">
+                    <svg viewBox="0 0 240 200" class="w-full h-full drop-shadow-md">
+                        <!-- Plate -->
+                        <ellipse cx="120" cy="176" rx="92" ry="14" fill="#f1e9ef"/>
+                        <ellipse cx="120" cy="172" rx="84" ry="11" fill="#ffffff" stroke="#e9d8e4" stroke-width="1.5"/>
+                        <!-- Cake Sponge Base -->
+                        <rect x="52" y="102" width="136" height="68" rx="14" fill="#fffafb" stroke="#e7d1df" stroke-width="2"/>
+                        <!-- Middle Cream Line -->
+                        <path d="M52 138 Q120 148 188 138" fill="none" stroke="#f9a8d4" stroke-width="4" opacity="0.55"/>
+                        <!-- Chocolate / Pink Drip Icing -->
+                        <path d="M50 106 C50 92 64 88 120 88 C176 88 190 92 190 106 L190 118 C182 128 176 112 168 122 C160 134 152 110 142 118 C132 128 122 108 112 120 C102 132 92 108 82 120 C72 130 62 112 50 120 Z" fill="#6b3d35"/>
+                        <ellipse cx="120" cy="94" rx="68" ry="10" fill="#7c473e"/>
+                        <!-- Single Candle -->
+                        <rect x="114" y="42" width="12" height="52" rx="4" fill="#ef4444"/>
+                        <rect x="114" y="54" width="12" height="4" fill="#fca5a5" opacity="0.5"/>
+                        <rect x="114" y="70" width="12" height="4" fill="#fca5a5" opacity="0.5"/>
+                        <!-- Wick -->
+                        <line x1="120" y1="35" x2="120" y2="42" stroke="#4a2b20" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- Flickering Flame -->
+                        <g id="cakeFlame" class="candle-flame">
+                            <ellipse cx="120" cy="24" rx="14" ry="18" fill="#fbbf24" opacity="0.28"/>
+                            <path d="M120 4 C132 18 130 33 120 36 C110 33 108 18 120 4 Z" fill="#fb923c"/>
+                            <path d="M120 14 C126 22 125 32 120 34 C115 32 114 22 120 14 Z" fill="#fef08a"/>
+                        </g>
+                    </svg>
+                </div>
+            </button>
+
+            <!-- Mic Pill Button (Real Mic Detection + Instant Tap Fallback) -->
+            <button id="micBtn" onclick="startMicOrBlow()"
+                class="px-6 py-2.5 rounded-full bg-white/90 hover:bg-white border border-pink-200 shadow-sm text-xs sm:text-sm font-medium text-berry flex items-center gap-2 transition active:scale-95">
+                <span id="micIcon">🎤</span>
+                <span id="micText">Blow into the mic</span>
+            </button>
+            <p class="text-[11px] text-berry/55">Or simply tap the candle / button to blow it out</p>
+        </div>
+    </section>
+
+    <!-- =================================================================
+         STAGE 5: YOUR ROSE BOUQUET (NO PHOTOS SCREEN!)
+    ================================================================== -->
+    <section id="stage5" class="stage text-center">
+        <div class="max-w-md w-full flex flex-col items-center space-y-6">
+            <h2 class="font-serif italic text-3xl sm:text-4xl font-semibold text-deepRose">
+                Your Rose Bouquet 🌹
+            </h2>
+
+            <!-- Detailed Layered Red Rose Bouquet wrapped in White Paper + Satin Bow -->
+            <div class="w-64 sm:w-72 h-72 flex items-center justify-center">
+                <svg viewBox="0 0 260 280" class="w-full h-full drop-shadow-xl">
+                    <!-- Back White Paper Wrap -->
+                    <polygon points="48,118 212,118 164,230 96,230" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+                    <polygon points="36,134 130,98 224,134 156,225 104,225" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+
+                    <!-- Green Leaves & Foliage -->
+                    <g fill="#15803d">
+                        <ellipse cx="78" cy="112" rx="22" ry="10" transform="rotate(-35 78 112)"/>
+                        <ellipse cx="182" cy="112" rx="22" ry="10" transform="rotate(35 182 112)"/>
+                        <ellipse cx="96" cy="86" rx="20" ry="9" transform="rotate(-65 96 86)" fill="#16a34a"/>
+                        <ellipse cx="164" cy="86" rx="20" ry="9" transform="rotate(65 164 86)" fill="#16a34a"/>
+                        <ellipse cx="130" cy="70" rx="18" ry="10" fill="#166534"/>
+                    </g>
+
+                    <!-- Lush Red Roses Cluster -->
+                    <g transform="translate(0, 6)">
+                        <!-- Back row roses -->
+                        <g transform="translate(92,82)"><circle r="22" fill="#991b1b"/><circle r="16" fill="#dc2626"/><path d="M-9,-4 C-4,-12 8,-10 9,-1 C10,7 0,12 -7,7 C-12,3 -9,-4 -2,-3" fill="none" stroke="#fca5a5" stroke-width="2" opacity="0.6"/></g>
+                        <g transform="translate(168,82)"><circle r="22" fill="#991b1b"/><circle r="16" fill="#dc2626"/><path d="M-9,-4 C-4,-12 8,-10 9,-1 C10,7 0,12 -7,7 C-12,3 -9,-4 -2,-3" fill="none" stroke="#fca5a5" stroke-width="2" opacity="0.6"/></g>
+                        <g transform="translate(130,68)"><circle r="25" fill="#7f1d1d"/><circle r="18" fill="#b91c1c"/><circle r="11" fill="#ef4444"/><path d="M-6,-2 C-2,-8 6,-7 6,-1 C6,5 -1,8 -5,4" fill="none" stroke="#fecaca" stroke-width="2" opacity="0.7"/></g>
+                        <!-- Front row roses -->
+                        <g transform="translate(76,114)"><circle r="21" fill="#991b1b"/><circle r="15" fill="#ef4444"/><path d="M-8,-3 C-3,-10 6,-9 8,-1 C9,6 -1,10 -6,6" fill="none" stroke="#fecaca" stroke-width="1.8" opacity="0.65"/></g>
+                        <g transform="translate(184,114)"><circle r="21" fill="#991b1b"/><circle r="15" fill="#ef4444"/><path d="M-8,-3 C-3,-10 6,-9 8,-1 C9,6 -1,10 -6,6" fill="none" stroke="#fecaca" stroke-width="1.8" opacity="0.65"/></g>
+                        <g transform="translate(110,118)"><circle r="24" fill="#7f1d1d"/><circle r="17" fill="#dc2626"/><circle r="10" fill="#f87171"/><path d="M-5,-2 C-2,-7 5,-6 5,-1 C5,4 -1,6 -4,3" fill="none" stroke="#fee2e2" stroke-width="1.8" opacity="0.75"/></g>
+                        <g transform="translate(150,118)"><circle r="24" fill="#7f1d1d"/><circle r="17" fill="#dc2626"/><circle r="10" fill="#f87171"/><path d="M-5,-2 C-2,-7 5,-6 5,-1 C5,4 -1,6 -4,3" fill="none" stroke="#fee2e2" stroke-width="1.8" opacity="0.75"/></g>
+                        <g transform="translate(130,100)"><circle r="24" fill="#881337"/><circle r="17" fill="#e11d48"/><circle r="10" fill="#fb7185"/><path d="M-6,-2 C-2,-7 6,-6 6,-1 C6,4 -1,7 -4,4" fill="none" stroke="#ffe4e6" stroke-width="2" opacity="0.75"/></g>
+                    </g>
+
+                    <!-- Front Paper Wrap Cone -->
+                    <polygon points="58,136 130,174 166,246 94,246" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+                    <polygon points="202,136 130,174 152,246 108,246" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.8"/>
+
+                    <!-- Bright Red Satin Ribbon & Bow -->
+                    <g>
+                        <!-- Hanging ribbon tails -->
+                        <path d="M126 196 Q110 228 96 258 L108 252 L114 260 Q124 232 130 202 Z" fill="#dc2626"/>
+                        <path d="M134 196 Q150 228 164 258 L152 252 L146 260 Q136 232 130 202 Z" fill="#b91c1c"/>
+                        <!-- Waist band -->
+                        <rect x="98" y="186" width="64" height="12" rx="4" fill="#dc2626"/>
+                        <!-- Left & Right Loops -->
+                        <path d="M126 192 C98 172 78 188 86 202 C94 214 114 204 126 194 Z" fill="#ef4444"/>
+                        <path d="M134 192 C162 172 182 188 174 202 C166 214 146 204 134 194 Z" fill="#dc2626"/>
+                        <!-- Knot -->
+                        <ellipse cx="130" cy="192" rx="9" ry="8" fill="#b91c1c"/>
+                    </g>
+                </svg>
+            </div>
+
+            <button onclick="goToStage(6)" class="px-9 py-3 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-semibold text-sm shadow-lg shadow-pink-300/60 hover:scale-105 active:scale-95 transition">
+                Continue →
+            </button>
+        </div>
+    </section>
+
+    <!-- =================================================================
+         STAGE 6: A MESSAGE FROM MY HEART (ENVELOPE -> LETTER CARD)
+    ================================================================== -->
+    <section id="stage6" class="stage text-center">
+        <div class="max-w-md w-full flex flex-col items-center space-y-5">
+            <div>
+                <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-deepRose">
+                    A Message From My Heart
+                </h2>
+                <p id="envelopeHint" class="text-xs tracking-[0.2em] uppercase text-berry/65 mt-1.5">
+                    Tap to open
+                </p>
+            </div>
+
+            <!-- Closed Gold-Trimmed Blush Envelope -->
+            <button id="envelopeView" onclick="openEnvelope()" class="envelope-card w-72 sm:w-80 h-52 rounded-2xl bg-gradient-to-br from-[#fff5f8] to-[#ffdde9] border-2 border-[#e8c682] shadow-xl relative overflow-hidden cursor-pointer focus:outline-none">
+                <svg viewBox="0 0 320 200" class="w-full h-full">
+                    <!-- Envelope flap lines with gold trim -->
+                    <polygon points="0,0 160,115 320,0" fill="#fce4ec" stroke="#d4af37" stroke-width="2.5"/>
+                    <line x1="0" y1="200" x2="124" y2="90" stroke="#d4af37" stroke-width="1.8" opacity="0.7"/>
+                    <line x1="320" y1="200" x2="196" y2="90" stroke="#d4af37" stroke-width="1.8" opacity="0.7"/>
+                    <!-- Tiny Heart Seal -->
+                    <circle cx="160" cy="112" r="18" fill="#ffffff" stroke="#e8c682" stroke-width="2"/>
+                    <path d="M160 120 C160 120 148 112 148 105 C148 101 151 98 155 98 C157.5 98 159.5 100 160 102 C160.5 100 162.5 98 165 98 C169 98 172 101 172 105 C172 112 160 120 160 120 Z" fill="#ec4899"/>
+                </svg>
+            </button>
+
+            <!-- Opened White Letter Card (Hidden initially) -->
+            <div id="letterCardView" class="hidden w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-pink-100 text-left relative">
+                <!-- Tiny Pink Heart Badge in Top-Right -->
+                <div class="absolute -top-3 -right-2 w-9 h-9 rounded-full bg-gradient-to-br from-pink-400 to-rose-500 text-white flex items-center justify-center shadow-md text-sm">
+                    ♥
+                </div>
+
+                <div id="typewriterText" class="font-serif italic text-sm sm:text-[15px] leading-relaxed text-[#5c2a42] whitespace-pre-line min-h-[210px] pr-8"></div>
+
+                <!-- Cute Bear Illustration in Bottom-Right -->
+                <div class="flex justify-end mt-2">
+                    <svg viewBox="0 0 80 70" class="w-16 h-14">
+                        <circle cx="22" cy="18" r="9" fill="#d6a584" stroke="#6d4332" stroke-width="2"/>
+                        <circle cx="58" cy="18" r="9" fill="#d6a584" stroke="#6d4332" stroke-width="2"/>
+                        <ellipse cx="40" cy="40" rx="26" ry="22" fill="#e5b899" stroke="#6d4332" stroke-width="2"/>
+                        <ellipse cx="26" cy="44" rx="4.5" ry="2.8" fill="#fda4af" opacity="0.7"/>
+                        <ellipse cx="54" cy="44" rx="4.5" ry="2.8" fill="#fda4af" opacity="0.7"/>
+                        <circle cx="31" cy="37" r="2.2" fill="#4a2b20"/>
+                        <circle cx="49" cy="37" r="2.2" fill="#4a2b20"/>
+                        <ellipse cx="40" cy="43" rx="2.8" ry="2" fill="#4a2b20"/>
+                        <path d="M36 47 Q40 50 44 47" fill="none" stroke="#4a2b20" stroke-width="1.8" stroke-linecap="round"/>
+                        <text x="58" y="60" font-size="14">💕</text>
+                    </svg>
+                </div>
+            </div>
+
+            <button id="toFinaleBtn" onclick="goToStage(7)" class="hidden px-8 py-3 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-semibold text-sm shadow-lg shadow-pink-300/60 hover:scale-105 active:scale-95 transition">
+                One Last Thing →
+            </button>
+        </div>
+    </section>
+
+    <!-- =================================================================
+         STAGE 7: ONE LAST THING... (GIFT -> CELEBRATION CARD)
+    ================================================================== -->
+    <section id="stage7" class="stage text-center">
+        <div class="max-w-md w-full flex flex-col items-center space-y-6">
+            <!-- Initial Gift Box View -->
+            <div id="giftPromptView" class="flex flex-col items-center space-y-5">
+                <h2 class="font-serif italic text-3xl sm:text-4xl font-semibold text-deepRose">
+                    One Last Thing...
+                </h2>
+                <p class="text-xs tracking-[0.22em] uppercase text-berry/65">Tap the gift</p>
+
+                <button onclick="openFinalGift()" class="gift-wiggle relative w-36 h-36 flex items-center justify-center cursor-pointer focus:outline-none">
+                    <!-- Notification Badge "1" -->
+                    <span class="absolute top-3 right-3 w-7 h-7 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center shadow-md border-2 border-white z-10">
+                        1
+                    </span>
+                    <svg viewBox="0 0 120 120" class="w-28 h-28 drop-shadow-md">
+                        <!-- Outlined Pink Gift Box -->
+                        <rect x="20" y="52" width="80" height="54" rx="8" fill="#fff0f5" stroke="#db2777" stroke-width="3.5"/>
+                        <rect x="14" y="36" width="92" height="18" rx="6" fill="#fce7f3" stroke="#db2777" stroke-width="3.5"/>
+                        <line x1="60" y1="36" x2="60" y2="106" stroke="#db2777" stroke-width="4"/>
+                        <!-- Cute Bow -->
+                        <path d="M60 36 C42 12 24 22 36 36 Z" fill="#f9a8d4" stroke="#db2777" stroke-width="3"/>
+                        <path d="M60 36 C78 12 96 22 84 36 Z" fill="#f9a8d4" stroke="#db2777" stroke-width="3"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Final Celebration White Card -->
+            <div id="finalCelebrationCard" class="hidden w-full bg-white rounded-3xl p-7 sm:p-8 shadow-2xl border border-pink-100 relative flex flex-col items-center space-y-4">
+                <div class="absolute -top-3 -right-2 w-9 h-9 rounded-full bg-gradient-to-br from-pink-400 to-rose-500 text-white flex items-center justify-center shadow-md text-sm">
+                    ♥
+                </div>
+
+                <!-- Cute White Bunny (with cake) & Brown Bear (with gift) -->
+                <svg viewBox="0 0 240 130" class="w-56 h-32">
+                    <!-- White Bunny -->
+                    <g transform="translate(26, 20)">
+                        <ellipse cx="26" cy="14" rx="7" ry="18" fill="#fff" stroke="#64748b" stroke-width="2"/>
+                        <ellipse cx="46" cy="14" rx="7" ry="18" fill="#fff" stroke="#64748b" stroke-width="2"/>
+                        <ellipse cx="36" cy="44" rx="24" ry="20" fill="#fff" stroke="#64748b" stroke-width="2"/>
+                        <ellipse cx="36" cy="76" rx="21" ry="18" fill="#fff" stroke="#64748b" stroke-width="2"/>
+                        <circle cx="28" cy="42" r="2.2" fill="#334155"/>
+                        <circle cx="44" cy="42" r="2.2" fill="#334155"/>
+                        <ellipse cx="22" cy="47" rx="4" ry="2.5" fill="#fda4af" opacity="0.7"/>
+                        <ellipse cx="50" cy="47" rx="4" ry="2.5" fill="#fda4af" opacity="0.7"/>
+                        <path d="M33 48 Q36 51 39 48" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+                        <!-- Mini Cake held -->
+                        <rect x="20" y="64" width="32" height="18" rx="4" fill="#fce7f3" stroke="#ec4899" stroke-width="1.8"/>
+                        <line x1="36" y1="54" x2="36" y2="64" stroke="#f59e0b" stroke-width="2.5"/>
+                        <circle cx="36" cy="52" r="3" fill="#fb923c"/>
+                    </g>
+
+                    <!-- Brown Bear -->
+                    <g transform="translate(136, 26)">
+                        <circle cx="18" cy="20" r="8" fill="#d6a584" stroke="#6d4332" stroke-width="2"/>
+                        <circle cx="54" cy="20" r="8" fill="#d6a584" stroke="#6d4332" stroke-width="2"/>
+                        <ellipse cx="36" cy="38" rx="24" ry="20" fill="#e5b899" stroke="#6d4332" stroke-width="2"/>
+                        <ellipse cx="36" cy="70" rx="21" ry="18" fill="#e5b899" stroke="#6d4332" stroke-width="2"/>
+                        <circle cx="28" cy="36" r="2.2" fill="#4a2b20"/>
+                        <circle cx="44" cy="36" r="2.2" fill="#4a2b20"/>
+                        <ellipse cx="22" cy="41" rx="4" ry="2.5" fill="#fda4af" opacity="0.7"/>
+                        <ellipse cx="50" cy="41" rx="4" ry="2.5" fill="#fda4af" opacity="0.7"/>
+                        <path d="M33 42 Q36 45 39 42" fill="none" stroke="#4a2b20" stroke-width="1.8" stroke-linecap="round"/>
+                        <!-- Mini Gift held -->
+                        <rect x="22" y="58" width="28" height="22" rx="4" fill="#fde047" stroke="#ca8a04" stroke-width="1.8"/>
+                        <line x1="36" y1="58" x2="36" y2="80" stroke="#ef4444" stroke-width="3"/>
+                        <line x1="22" y1="69" x2="50" y2="69" stroke="#ef4444" stroke-width="3"/>
+                    </g>
+                </svg>
+
+                <h3 class="font-script text-4xl text-deepRose">
+                    Lots of love for you 💕
+                </h3>
+                <p class="text-sm font-medium text-berry/85">
+                    Once again, Happy Birthday <span class="recipientName font-semibold text-rose-500">Bilqees</span>
+                </p>
+
+                <button onclick="replayAll()" class="mt-2 px-7 py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-semibold text-xs sm:text-sm shadow-md hover:scale-105 active:scale-95 transition">
+                    ↺ Replay
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =================================================================
+         CUSTOMIZE MODAL (Name, Passcode, Birthday Message)
+    ================================================================== -->
+    <div id="customizeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-pink-100 space-y-4 relative">
+            <button onclick="closeCustomizeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-pink-50 hover:bg-pink-100 text-berry flex items-center justify-center text-sm">✕</button>
+            <div>
+                <h3 class="font-serif text-xl font-semibold text-deepRose">Customize Surprise</h3>
+                <p class="text-[11px] text-berry/65">Saved automatically on this device</p>
+            </div>
+
+            <div class="space-y-3 text-left">
+                <div>
+                    <label class="block text-xs font-medium text-berry mb-1">Recipient Name</label>
+                    <input id="cfgName" type="text" maxlength="24"
+                        class="w-full px-3.5 py-2 rounded-xl bg-pink-50/70 border border-pink-200 text-sm text-deepRose focus:outline-none focus:border-pink-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-berry mb-1">4-Digit Passcode</label>
+                    <input id="cfgPin" type="text" maxlength="4" pattern="[0-9]{4}"
+                        class="w-full px-3.5 py-2 rounded-xl bg-pink-50/70 border border-pink-200 text-sm text-deepRose tracking-widest focus:outline-none focus:border-pink-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-berry mb-1">Birthday Message</label>
+                    <textarea id="cfgMessage" rows="5"
+                        class="w-full px-3.5 py-2 rounded-xl bg-pink-50/70 border border-pink-200 text-xs leading-relaxed text-deepRose focus:outline-none focus:border-pink-400 resize-none"></textarea>
+                </div>
+            </div>
+
+            <button onclick="saveCustomization()" class="w-full py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-semibold text-sm shadow-md hover:scale-[1.02] active:scale-95 transition">
+                Save Changes 💕
+            </button>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         JAVASCRIPT LOGIC
+    ================================================================== -->
+    <script>
+        /* ---------- Default Config & LocalStorage ---------- */
+        const STORAGE_KEY = 'pastel_birthday_config_v1';
+        const defaultConfig = {
+            name: 'Bilqees',
+            pin: '0143',
+            message: `Happy Birthday to someone truly special! 💕\n\nYou are always there, super loyal, a true gem, and I'm so grateful to have you in my life.\n\nYou bring so much warmth, laughter, and positivity everywhere you go. May this year bring you endless happiness and everything you dream of!`
+        };
+
+        let config = { ...defaultConfig };
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) config = { ...defaultConfig, ...JSON.parse(saved) };
+        } catch (e) {}
+
+        let enteredPin = '';
+        let poppedCount = 0;
+        let candleBlown = false;
+        let wishTimer = null;
+        let typeTimer = null;
+        let micStream = null;
+        let micRAF = null;
+
+        /* ---------- Apply Config to DOM ---------- */
+        function syncConfigToUI() {
+            document.querySelectorAll('.recipientName').forEach(el => el.textContent = config.name);
+            document.getElementById('pinHintText').textContent = config.pin;
+        }
+        syncConfigToUI();
+
+        /* ---------- Subtle Floating Pastel Hearts ---------- */
+        function spawnFloatingHearts() {
+            const container = document.getElementById('heartsContainer');
+            const colors = ['#f9a8d4', '#fbcfe8', '#fda4af', '#f472b6', '#e9d5ff'];
+            for (let i = 0; i < 16; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'floating-heart';
+                heart.textContent = '♥';
+                heart.style.left = `${Math.random() * 96}%`;
+                heart.style.fontSize = `${12 + Math.random() * 14}px`;
+                heart.style.color = colors[i % colors.length];
+                heart.style.animationDuration = `${9 + Math.random() * 8}s`;
+                heart.style.animationDelay = `${Math.random() * 10}s`;
+                container.appendChild(heart);
+            }
+        }
+        spawnFloatingHearts();
+
+        /* ---------- Stage Switcher ---------- */
+        function goToStage(num) {
+            document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+            const next = document.getElementById(`stage${num}`);
+            if (next) next.classList.add('active');
+        }
+
+        /* ---------- Stage 1: Passcode Logic ---------- */
+        function updatePinDisplay() {
+            const boxes = document.querySelectorAll('#pinDisplay .pin-box');
+            boxes.forEach((box, idx) => {
+                if (idx < enteredPin.length) {
+                    box.textContent = enteredPin[idx];
+                    box.classList.add('bg-pink-400/45', 'border-rose-400', 'scale-105');
+                } else {
+                    box.textContent = '';
+                    box.classList.remove('bg-pink-400/45', 'border-rose-400', 'scale-105');
+                }
+            });
+        }
+
+        function pressKey(digit) {
+            if (enteredPin.length >= 4) return;
+            enteredPin += digit;
+            updatePinDisplay();
+            playSoftBeep(520 + enteredPin.length * 45, 0.08, 0.03);
+
+            if (enteredPin.length === 4) {
+                if (enteredPin === config.pin) {
+                    playChime();
+                    setTimeout(() => goToStage(2), 360);
+                } else {
+                    const disp = document.getElementById('pinDisplay');
+                    disp.classList.add('shake');
+                    document.getElementById('pinSubtitle').textContent = 'Oops, try again! 💕';
+                    playSoftBeep(240, 0.2, 0.05);
+                    setTimeout(() => {
+                        disp.classList.remove('shake');
+                        enteredPin = '';
+                        updatePinDisplay();
+                        document.getElementById('pinSubtitle').textContent = 'Something special is waiting for you';
+                    }, 600);
+                }
+            }
+        }
+
+        function backspaceKey() {
+            enteredPin = enteredPin.slice(0, -1);
+            updatePinDisplay();
+        }
+
+        /* ---------- Stage 2: Playfully Dodging "No" Button ---------- */
+        function dodgeNoButton() {
+            const btn = document.getElementById('noBtn');
+            const maxX = Math.min(130, window.innerWidth * 0.28);
+            const maxY = Math.min(90, window.innerHeight * 0.16);
+            const rx = (Math.random() - 0.5) * 2 * maxX;
+            const ry = (Math.random() - 0.5) * 2 * maxY;
+            btn.style.transform = `translate(${rx}px, ${ry}px)`;
+        }
+
+        /* ---------- Stage 3: Pop All 4 Balloons ---------- */
+        function popBalloon(idx) {
+            const btn = document.getElementById(`balloon${idx}`);
+            if (!btn || btn.classList.contains('balloon-pop')) return;
+            btn.classList.add('balloon-pop');
+            playPopSound();
+
+            const rect = btn.getBoundingClientRect();
+            burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 24);
+
+            const word = document.getElementById(`word${idx}`);
+            word.classList.add('word-reveal');
+            poppedCount++;
+
+            if (poppedCount === 4) {
+                setTimeout(() => goToStage(4), 1250);
+            }
+        }
+
+        /* ---------- Stage 4: Blow Candle (Mic Detection + Tap Fallback) ---------- */
+        async function startMicOrBlow() {
+            if (candleBlown) return;
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                blowOutCandle();
+                return;
+            }
+            try {
+                document.getElementById('micText').textContent = 'Listening... blow softly! 💨';
+                micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const source = audioCtx.createMediaStreamSource(micStream);
+                const analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 256;
+                source.connect(analyser);
+                const data = new Uint8Array(analyser.frequencyBinCount);
+
+                const detectBlow = () => {
+                    if (candleBlown) return;
+                    analyser.getByteFrequencyData(data);
+                    let sum = 0;
+                    for (let i = 0; i < data.length; i++) sum += data[i];
+                    const avg = sum / data.length;
+                    if (avg > 45) {
+                        blowOutCandle();
+                        return;
+                    }
+                    micRAF = requestAnimationFrame(detectBlow);
+                };
+                detectBlow();
+            } catch (e) {
+                // Fallback instantly if permission denied
+                blowOutCandle();
+            }
+        }
+
+        function stopMic() {
+            if (micRAF) cancelAnimationFrame(micRAF);
+            if (micStream) {
+                micStream.getTracks().forEach(t => t.stop());
+                micStream = null;
+            }
+        }
+
+        function blowOutCandle() {
+            if (candleBlown) return;
+            candleBlown = true;
+            stopMic();
+            playSoftBeep(320, 0.2, 0.04);
+
+            document.getElementById('cakeFlame').classList.add('out');
+            const smoke = document.createElement('span');
+            smoke.className = 'smoke-puff';
+            document.getElementById('smokeOrigin').appendChild(smoke);
+            setTimeout(() => smoke.remove(), 1400);
+
+            document.getElementById('micText').textContent = 'Wish sent! ✨';
+
+            // Dim background to soft dusky mauve with glowing wish text
+            setTimeout(() => {
+                document.getElementById('wishDimOverlay').classList.add('active');
+                wishTimer = setTimeout(() => {
+                    document.getElementById('wishDimOverlay').classList.remove('active');
+                    goToStage(5);
+                }, 2600);
+            }, 650);
+        }
+
+        function skipWishWait() {
+            clearTimeout(wishTimer);
+            document.getElementById('wishDimOverlay').classList.remove('active');
+            goToStage(5);
+        }
+
+        /* ---------- Stage 6: Envelope -> Typewriter Letter ---------- */
+        function openEnvelope() {
+            document.getElementById('envelopeView').classList.add('hidden');
+            document.getElementById('envelopeHint').classList.add('hidden');
+            document.getElementById('letterCardView').classList.remove('hidden');
+            playChime();
+
+            const target = document.getElementById('typewriterText');
+            const fullText = `Dear ${config.name},\n\n${config.message}`;
+            target.textContent = '';
+            clearInterval(typeTimer);
+            let i = 0;
+            typeTimer = setInterval(() => {
+                target.textContent += fullText.charAt(i);
+                i++;
+                if (i >= fullText.length) {
+                    clearInterval(typeTimer);
+                    document.getElementById('toFinaleBtn').classList.remove('hidden');
+                }
+            }, 26);
+        }
+
+        /* ---------- Stage 7: Open Final Gift & Confetti ---------- */
+        function openFinalGift() {
+            playChime();
+            document.getElementById('giftPromptView').classList.add('hidden');
+            document.getElementById('finalCelebrationCard').classList.remove('hidden');
+            burstConfetti(window.innerWidth * 0.5, window.innerHeight * 0.35, 110);
+            setTimeout(() => burstConfetti(window.innerWidth * 0.25, window.innerHeight * 0.3, 55), 350);
+            setTimeout(() => burstConfetti(window.innerWidth * 0.75, window.innerHeight * 0.3, 55), 550);
+        }
+
+        /* ---------- Replay Everything ---------- */
+        function replayAll() {
+            enteredPin = '';
+            updatePinDisplay();
+            poppedCount = 0;
+            candleBlown = false;
+            clearInterval(typeTimer);
+            clearTimeout(wishTimer);
+
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`balloon${i}`).classList.remove('balloon-pop');
+                document.getElementById(`word${i}`).classList.remove('word-reveal');
+            }
+            document.getElementById('noBtn').style.transform = 'translate(0, 0)';
+            document.getElementById('cakeFlame').classList.remove('out');
+            document.getElementById('micText').textContent = 'Blow into the mic';
+            document.getElementById('envelopeView').classList.remove('hidden');
+            document.getElementById('envelopeHint').classList.remove('hidden');
+            document.getElementById('letterCardView').classList.add('hidden');
+            document.getElementById('toFinaleBtn').classList.add('hidden');
+            document.getElementById('giftPromptView').classList.remove('hidden');
+            document.getElementById('finalCelebrationCard').classList.add('hidden');
+            goToStage(1);
+        }
+
+        /* ---------- Customize Modal ---------- */
+        function openCustomizeModal() {
+            document.getElementById('cfgName').value = config.name;
+            document.getElementById('cfgPin').value = config.pin;
+            document.getElementById('cfgMessage').value = config.message;
+            const m = document.getElementById('customizeModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeCustomizeModal() {
+            const m = document.getElementById('customizeModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function saveCustomization() {
+            const n = document.getElementById('cfgName').value.trim();
+            const p = document.getElementById('cfgPin').value.replace(/\D/g, '').slice(0, 4);
+            const msg = document.getElementById('cfgMessage').value.trim();
+
+            if (n) config.name = n;
+            if (p.length === 4) config.pin = p;
+            if (msg) config.message = msg;
+
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (e) {}
+            syncConfigToUI();
+            closeCustomizeModal();
+            playChime();
+        }
+
+        /* ---------- Web Audio Soft Sound Effects ---------- */
+        let sfxCtx = null;
+        function ensureAudio() {
+            if (!sfxCtx) sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (sfxCtx.state === 'suspended') sfxCtx.resume();
+        }
+        function playSoftBeep(freq, dur, vol) {
+            try {
+                ensureAudio();
+                const osc = sfxCtx.createOscillator();
+                const gain = sfxCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, sfxCtx.currentTime);
+                gain.gain.setValueAtTime(vol, sfxCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, sfxCtx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(sfxCtx.destination);
+                osc.start();
+                osc.stop(sfxCtx.currentTime + dur);
+            } catch (e) {}
+        }
+        function playPopSound() {
+            playSoftBeep(420, 0.08, 0.06);
+            setTimeout(() => playSoftBeep(760, 0.1, 0.04), 30);
+        }
+        function playChime() {
+            playSoftBeep(523.25, 0.35, 0.045);
+            setTimeout(() => playSoftBeep(659.25, 0.35, 0.04), 85);
+            setTimeout(() => playSoftBeep(783.99, 0.5, 0.04), 170);
+        }
+
+        /* ---------- Joyful Confetti Canvas ---------- */
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        const confettiPieces = [];
+
+        function resizeConfetti() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfetti);
+        resizeConfetti();
+
+        function burstConfetti(x, y, count = 60) {
+            const colors = ['#f472b6', '#fb7185', '#fbbf24', '#c084fc', '#60a5fa', '#4ade80'];
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 8.5 + 2.5;
+                confettiPieces.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 4,
+                    w: Math.random() * 8 + 4,
+                    h: Math.random() * 5 + 3,
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 12,
+                    color: colors[i % colors.length],
+                    life: 1,
+                    decay: 0.008 + Math.random() * 0.008
+                });
+            }
+        }
+
+        function animateConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            for (let i = confettiPieces.length - 1; i >= 0; i--) {
+                const p = confettiPieces[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.19;
+                p.rot += p.vRot;
+                p.life -= p.decay;
+                if (p.life <= 0) {
+                    confettiPieces.splice(i, 1);
+                    continue;
+                }
+                cCtx.save();
+                cCtx.globalAlpha = p.life;
+                cCtx.translate(p.x, p.y);
+                cCtx.rotate((p.rot * Math.PI) / 180);
+                cCtx.fillStyle = p.color;
+                cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                cCtx.restore();
+            }
+            requestAnimationFrame(animateConfetti);
+        }
+        animateConfetti();
+    </script>
+</body>
+</html>
